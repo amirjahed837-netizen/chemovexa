@@ -8,8 +8,11 @@ import { PhMeterTab } from "./PhMeterTab";
 import { PotentiometryTab } from "./PotentiometryTab";
 import { CoulometryTab } from "./CoulometryTab";
 import { VoltammetryTab } from "./VoltammetryTab";
+import { ArgentometryTab } from "./ArgentometryTab";
+import { EdtaTab } from "./EdtaTab";
+import { KjeldahlTab } from "./KjeldahlTab";
 
-const TAB_IDS = ["titration", "ph", "potentiometry", "coulometry", "voltammetry"] as const;
+const TAB_IDS = ["titration", "ph", "potentiometry", "coulometry", "voltammetry", "argentometry", "edta", "kjeldahl"] as const;
 type TabId = (typeof TAB_IDS)[number];
 
 export function ElectrochemClient() {
@@ -42,6 +45,9 @@ export function ElectrochemClient() {
       {tab === "potentiometry" && <PotentiometryTab />}
       {tab === "coulometry" && <CoulometryTab />}
       {tab === "voltammetry" && <VoltammetryTab />}
+      {tab === "argentometry" && <ArgentometryTab />}
+      {tab === "edta" && <EdtaTab />}
+      {tab === "kjeldahl" && <KjeldahlTab />}
     </div>
   );
 }

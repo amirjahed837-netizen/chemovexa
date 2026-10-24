@@ -50,6 +50,8 @@ const K_PRESETS: Partial<Record<SystemId, [string, string, string]>> = {
 const REDOX_PRESETS: { e0A: string; nA: string; e0T: string; nT: string; label: string }[] = [
   { e0A: "0.771", nA: "1", e0T: "1.61", nT: "1", label: "Fe²⁺ / Ce⁴⁺" },
   { e0A: "0.771", nA: "1", e0T: "1.51", nT: "5", label: "Fe²⁺ / MnO₄⁻" },
+  { e0A: "0.535", nA: "2", e0T: "0.08", nT: "2", label: "I₂ / S₂O₃²⁻" },
+  { e0A: "0.535", nA: "2", e0T: "1.51", nT: "5", label: "I⁻ / MnO₄⁻" },
 ];
 
 const INDICATOR_COLORS: Record<string, string> = {

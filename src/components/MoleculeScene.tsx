@@ -84,7 +84,15 @@ interface RingSpec {
   speed: number;
   color: string;
 }
+/** Phones, tablets and small screens get a much cheaper scene. */
+export function isLowPower(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches;
+}
+
 interface GlassQuality {
+  /** Phones / low-power: skip the transmission render pass entirely. */
+  lite?: boolean;
   samples: number;
   resolution: number;
   temporalDistortion: number;
@@ -214,6 +222,26 @@ function Atom({ element, position, glass }: AtomData & { glass: GlassQuality }) 
     );
   }
 
+  if (glass.lite) {
+    return (
+      <group position={position}>
+        <mesh>
+          <sphereGeometry args={[spec.radius, 24, 24]} />
+          <meshPhysicalMaterial
+            color={spec.color}
+            emissive={spec.glow}
+            emissiveIntensity={0.35}
+            roughness={0.12}
+            metalness={0.1}
+            clearcoat={1}
+            transparent
+            opacity={0.92}
+          />
+        </mesh>
+      </group>
+    );
+  }
+
   return (
     <group position={position}>
       <mesh>
@@ -324,6 +352,7 @@ function OrbitalRing({ radius, tilt, speed, color, rig }: RingSpec & { rig: Scro
 function SparkleField({ rig }: { rig: ScrollRef }) {
   const group = useRef<THREE.Group>(null);
   const reduce = useReducedMotion();
+  const lite = useMemo(() => isLowPower(), []);
 
   useFrame((_, delta) => {
     if (!group.current) return;
@@ -337,8 +366,8 @@ function SparkleField({ rig }: { rig: ScrollRef }) {
 
   return (
     <group ref={group}>
-      <Sparkles count={80} scale={[10, 8, 6]} size={2.4} speed={0.35} opacity={0.7} color="#67e8f9" />
-      <Sparkles count={40} scale={[8, 6, 5]} size={3} speed={0.25} opacity={0.5} color="#6ee7b7" />
+      <Sparkles count={lite ? 30 : 80} scale={[10, 8, 6]} size={2.4} speed={0.35} opacity={0.7} color="#67e8f9" />
+      {!lite && <Sparkles count={40} scale={[8, 6, 5]} size={3} speed={0.25} opacity={0.5} color="#6ee7b7" />}
     </group>
   );
 }
@@ -362,6 +391,7 @@ function Molecule({ rig }: { rig: ScrollRef }) {
   );
 
   const glass: GlassQuality = {
+    lite: isLowPower(),
     samples: desktop ? 6 : 3,
     resolution: desktop ? 384 : 256,
     temporalDistortion: reduce ? 0 : 0.08,
@@ -469,13 +499,14 @@ export interface MoleculeSceneProps {
 
 export default function MoleculeScene({ active = true, scroll }: MoleculeSceneProps) {
   const rig = useRef<ScrollState>({ progress: 0, velocity: 0 });
+  const lite = useMemo(() => isLowPower(), []);
 
   return (
     <Canvas
       frameloop={active ? 'always' : 'never'}
-      dpr={[1, 1.75]}
+      dpr={lite ? [1, 1.25] : [1, 1.75]}
       camera={{ position: [0, 0, 14], fov: 40, near: 0.1, far: 60 }}
-      gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      gl={{ antialias: !lite, alpha: true, powerPreference: lite ? 'default' : 'high-performance' }}
     >
       <ScrollDriver scroll={scroll} state={rig} />
 
@@ -485,7 +516,7 @@ export default function MoleculeScene({ active = true, scroll }: MoleculeScenePr
 
       <Suspense fallback={null}>
         {/* Self-contained studio lighting: no HDR download, no network dependency */}
-        <Environment resolution={256} frames={1}>
+        <Environment resolution={lite ? 64 : 256} frames={1}>
           <Lightformer form="ring" color="#22d3ee" intensity={6} position={[0, 5, -5]} scale={8} />
           <Lightformer form="rect" color="#34d399" intensity={4} position={[-6, 1, 2]} rotation={[0, Math.PI / 2, 0]} scale={[8, 3, 1]} />
           <Lightformer form="rect" color="#3b82f6" intensity={5} position={[6, -1, 3]} rotation={[0, -Math.PI / 2, 0]} scale={[8, 3, 1]} />

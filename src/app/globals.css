@@ -109,8 +109,21 @@ body {
   background: #274060;
 }
 
+/* Wide decorative glows (up to 720px) stick out of the viewport. In RTL (fa)
+   that overflow becomes scrollable on the left, so mobile Chrome zooms the
+   whole page out and shows the desktop navbar with an empty strip. Clip it. */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 /* Phones: backdrop-filter on every glass card is the biggest scroll-jank source. */
 @media (max-width: 1023px), (pointer: coarse) {
+  /* Huge blurred glow blobs: expensive to paint and the main overflow source. */
+  .rounded-full[class*="blur-["] {
+    display: none !important;
+  }
   .glass,
   .glass-strong,
   .backdrop-blur,

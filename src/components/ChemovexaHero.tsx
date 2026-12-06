@@ -184,6 +184,26 @@ export default function ChemovexaHero({
   const inView = useInView(sectionRef, { margin: '100px' }); // pauses WebGL when off-screen
   const { scrollYProgress, uiStyle, hintOpacity } = useHeroParallax(sectionRef);
 
+  // Phones: let the page finish loading and become usable before WebGL starts.
+  const [sceneReady, setSceneReady] = useState(false);
+  useEffect(() => {
+    const low = window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches;
+    if (!low) {
+      setSceneReady(true);
+      return undefined;
+    }
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    let idle = 0;
+    const t = window.setTimeout(() => {
+      if (w.requestIdleCallback) idle = w.requestIdleCallback(() => setSceneReady(true), { timeout: 2500 });
+      else setSceneReady(true);
+    }, 1200);
+    return () => {
+      window.clearTimeout(t);
+      if (idle && 'cancelIdleCallback' in window) (window as Window & { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(idle);
+    };
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       {/* `relative` is required: useScroll measures the section's offset from it */}
@@ -206,7 +226,7 @@ export default function ChemovexaHero({
           className="absolute inset-0 z-0"
         >
           <SceneBoundary>
-            <MoleculeScene active={inView} scroll={scrollYProgress} />
+            {sceneReady ? <MoleculeScene active={inView} scroll={scrollYProgress} /> : <SceneFallback />}
           </SceneBoundary>
         </div>
 

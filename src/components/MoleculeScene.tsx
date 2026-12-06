@@ -486,6 +486,16 @@ function SceneRig({ rig }: { rig: ScrollRef }) {
   return null;
 }
 
+/** Phones: drive a 'demand' frameloop at a fixed, lower frame rate. */
+function FrameCap({ fps }: { fps: number }) {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    const id = window.setInterval(() => invalidate(), 1000 / fps);
+    return () => window.clearInterval(id);
+  }, [fps, invalidate]);
+  return null;
+}
+
 /* -------------------------------------------------------------------------- */
 /*  Public component                                                          */
 /* -------------------------------------------------------------------------- */
@@ -503,12 +513,13 @@ export default function MoleculeScene({ active = true, scroll }: MoleculeScenePr
 
   return (
     <Canvas
-      frameloop={active ? 'always' : 'never'}
+      frameloop={!active ? 'never' : lite ? 'demand' : 'always'}
       dpr={lite ? [1, 1.25] : [1, 1.75]}
       camera={{ position: [0, 0, 14], fov: 40, near: 0.1, far: 60 }}
       gl={{ antialias: !lite, alpha: true, powerPreference: lite ? 'default' : 'high-performance' }}
     >
       <ScrollDriver scroll={scroll} state={rig} />
+      {lite && active && <FrameCap fps={30} />}
 
       <ambientLight intensity={0.35} />
       <pointLight position={[-6, 4, 6]} intensity={120} color="#34d399" />

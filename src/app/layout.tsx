@@ -51,7 +51,6 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: profile.name, url: siteUrl }],
   creator: profile.name,
-  alternates: { canonical: "/" },
   robots: {
     index: true,
     follow: true,

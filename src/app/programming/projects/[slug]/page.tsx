@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { PROJECTS, getProject } from "@/config/projects";
 import { ProjectCaseClient } from "@/components/projects/ProjectCaseClient";
 
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) return {};
-  return { title: project.title, description: project.tagline };
+  return pageMeta(`/programming/projects/${slug}`, project.title, project.tagline);
 }
 
 export default async function ProjectPage({ params }: { params: Params }) {

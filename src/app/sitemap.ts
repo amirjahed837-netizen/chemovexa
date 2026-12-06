@@ -7,7 +7,8 @@ export const dynamic = "force-static";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://chemovexa.vercel.app";
   const notes = await getAllNotes();
-  const now = new Date();
+  // Stable, ISO-formatted lastmod (YYYY-MM-DD) — bump when content changes.
+  const now = process.env.SITEMAP_LASTMOD ?? "2026-12-06";
 
   const staticRoutes = [
     { route: "", priority: 1, frequency: "weekly" as const },
@@ -46,7 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...notes.map((n) => ({
       url: `${base}/research/notes/${n.slug}`,
-      lastModified: n.date ? new Date(n.date) : now,
+      lastModified: n.date ? new Date(n.date).toISOString().slice(0, 10) : now,
       changeFrequency: "yearly" as const,
       priority: 0.6,
     })),

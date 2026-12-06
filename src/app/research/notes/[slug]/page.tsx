@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllNotes, getNote } from "@/lib/content";
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params;
   const note = await getNote(slug);
   if (!note) return {};
-  return { title: note.title, description: note.summary };
+  return pageMeta(`/research/notes/${slug}`, note.title, note.summary);
 }
 
 function prettyDate(iso: string): string {

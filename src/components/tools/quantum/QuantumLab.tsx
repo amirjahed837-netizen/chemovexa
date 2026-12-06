@@ -96,6 +96,13 @@ export function QuantumLab() {
   const p = t.pages.quantum;
 
   const [z, setZ] = useState(6);
+  // deep link from the interactive table: /chemistry/periodic-table/3d?z=26
+  useEffect(() => {
+    const fromUrl = Number(new URLSearchParams(window.location.search).get("z"));
+    if (!(fromUrl >= 1 && fromUrl <= 118)) return;
+    const id = requestAnimationFrame(() => setZ(fromUrl));
+    return () => cancelAnimationFrame(id);
+  }, []);
   const [viewMode, setViewMode] = useState<ViewMode>("atom");
   const [orbitalFilter, setOrbitalFilter] = useState<OrbitalFilter>("all");
   const [highlightedSubshell, setHighlightedSubshell] = useState<string | null>(null);

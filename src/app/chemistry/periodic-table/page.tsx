@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { QuantumLab } from "@/components/tools/quantum/QuantumLab";
+import { PeriodicTableApp } from "@/components/tools/periodic/PeriodicTableApp";
 
 export const metadata: Metadata = {
-  title: "3D Quantum Periodic Table",
+  title: "Interactive Periodic Table",
   description:
-    "All 118 elements in true 3D — s/p/d/f orbitals, interactive 3D molecules with spring bonds, a 3D periodic table and NIST spectral fingerprints.",
+    "All 118 elements with real PubChem data — colour by electronegativity, radius, ionization energy or density, watch phases change with temperature, and open a full card for every element.",
 };
 
 export default function PeriodicTablePage() {
-  return <QuantumLab />;
+  return <PeriodicTableApp />;
 }

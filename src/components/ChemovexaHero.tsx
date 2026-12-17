@@ -87,7 +87,11 @@ function useHeroParallax(target: RefObject<HTMLElement | null>): HeroParallax {
   const scale = useTransform(progress, [0, 1], [1, 0.94]);
   const blur = useTransform(progress, [0, 0.8], [0, 6]);
   // 'none' at rest, so the browser doesn't keep a filter layer around for nothing
-  const filter = useTransform(blur, (b) => (b < 0.1 ? 'none' : `blur(${b.toFixed(1)}px)`));
+  // No scroll-linked blur on phones: a per-frame filter repaint is very expensive there.
+  const lowPower = useRef(
+    typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches,
+  );
+  const filter = useTransform(blur, (b) => (lowPower.current || b < 0.1 ? 'none' : `blur(${b.toFixed(1)}px)`));
   const hintOpacity = useTransform(progress, [0, 0.25], [1, 0]);
 
   const uiStyle: MotionStyle = {
@@ -180,6 +184,26 @@ export default function ChemovexaHero({
   const inView = useInView(sectionRef, { margin: '100px' }); // pauses WebGL when off-screen
   const { scrollYProgress, uiStyle, hintOpacity } = useHeroParallax(sectionRef);
 
+  // Phones: let the page finish loading and become usable before WebGL starts.
+  const [sceneReady, setSceneReady] = useState(false);
+  useEffect(() => {
+    const low = window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches;
+    if (!low) {
+      setSceneReady(true);
+      return undefined;
+    }
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    let idle = 0;
+    const t = window.setTimeout(() => {
+      if (w.requestIdleCallback) idle = w.requestIdleCallback(() => setSceneReady(true), { timeout: 2500 });
+      else setSceneReady(true);
+    }, 1200);
+    return () => {
+      window.clearTimeout(t);
+      if (idle && 'cancelIdleCallback' in window) (window as Window & { cancelIdleCallback: (id: number) => void }).cancelIdleCallback(idle);
+    };
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       {/* `relative` is required: useScroll measures the section's offset from it */}
@@ -189,9 +213,9 @@ export default function ChemovexaHero({
       >
         {/* Backdrop glow */}
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -left-40 top-1/4 h-[32rem] w-[32rem] rounded-full bg-cyan-500/15 blur-[140px]" />
-          <div className="absolute -right-32 top-[8%] h-[36rem] w-[36rem] rounded-full bg-blue-600/20 blur-[160px]" />
-          <div className="absolute -bottom-40 left-1/3 h-[28rem] w-[28rem] rounded-full bg-emerald-500/10 blur-[140px]" />
+          <div className="absolute hidden lg:block -left-40 top-1/4 h-[32rem] w-[32rem] rounded-full bg-cyan-500/15 blur-[140px]" />
+          <div className="absolute hidden lg:block -right-32 top-[8%] h-[36rem] w-[36rem] rounded-full bg-blue-600/20 blur-[160px]" />
+          <div className="absolute hidden lg:block -bottom-40 left-1/3 h-[28rem] w-[28rem] rounded-full bg-emerald-500/10 blur-[140px]" />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_45%,rgba(34,211,238,0.10),transparent_60%)]" />
         </div>
 
@@ -202,7 +226,7 @@ export default function ChemovexaHero({
           className="absolute inset-0 z-0"
         >
           <SceneBoundary>
-            <MoleculeScene active={inView} scroll={scrollYProgress} />
+            {sceneReady ? <MoleculeScene active={inView} scroll={scrollYProgress} /> : <SceneFallback />}
           </SceneBoundary>
         </div>
 

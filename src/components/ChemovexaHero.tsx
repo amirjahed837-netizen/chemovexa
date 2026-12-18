@@ -128,7 +128,9 @@ function Stat({ label, count, suffix = '', text }: StatItem) {
   // Begin the count-up only once the element scrolls into view.
   // With reduced motion the final value is shown immediately (no animation), so
   // initialise the state lazily from it and let the effect skip the animation.
-  const [n, setN] = useState(() => (reduce && count !== undefined ? count : 0));
+  // Start from the final value so the server-rendered HTML (what search engines
+  // and no-JS visitors see) shows the real number instead of "0".
+  const [n, setN] = useState(() => count ?? 0);
 
   useEffect(() => {
     if (count === undefined || !inView) return undefined;

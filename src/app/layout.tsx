@@ -79,9 +79,6 @@ export const metadata: Metadata = {
     description: profile.tagline,
     images: ["/opengraph-image"],
   },
-  icons: {
-    icon: [{ url: "/favicon.ico" }],
-  },
   category: "science",
 };
 

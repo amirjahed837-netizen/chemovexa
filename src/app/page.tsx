@@ -8,8 +8,16 @@ import { CTABanner } from "@/components/home/CTABanner";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://chemovexa.vercel.app";
 
+const homeTitle = "CHEMOVEXA — Interactive Chemistry Tools: Calculator, 3D Molecules, Periodic Table";
+const homeDescription =
+  "Free interactive chemistry tools: molar mass & stoichiometry calculator, 3D molecular explorer, reaction lab, organic mechanism library and quiz, periodic table and titration simulator.";
+
 export const metadata: Metadata = {
+  title: { absolute: homeTitle },
+  description: homeDescription,
   alternates: { canonical: "/" },
+  openGraph: { title: homeTitle, description: homeDescription, url: siteUrl },
+  twitter: { title: homeTitle, description: homeDescription },
 };
 
 const personLd = {
